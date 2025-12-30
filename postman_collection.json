@@ -1,0 +1,149 @@
+{
+  "info": {
+    "name": "Maid Recruiting - API (Thunder/Postman)",
+    "_postman_id": "maid-recruiting-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth / Register Employer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"employer@example.com\",\n  \"password\": \"password123\",\n  \"userType\": \"EMPLOYER\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","auth","register"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Auth / Register Maid",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"maid@example.com\",\n  \"password\": \"password123\",\n  \"userType\": \"MAID\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] }
+      }
+    },
+    {
+      "name": "Auth / Login",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw","raw":"{\n  \"email\": \"{{loginEmail}}\",\n  \"password\": \"{{loginPassword}}\"\n}"},
+        "url": {"raw": "{{baseUrl}}/api/auth/login","host":["{{baseUrl}}"],"path":["api","auth","login"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "if (json && json.token) {",
+              "    pm.environment.set('authToken', json.token);",
+              "}",
+              "// after login, fetch my profile to get the user id",
+              "pm.sendRequest({",
+              "    url: pm.environment.get('baseUrl') + '/api/users/me',",
+              "    method: 'GET',",
+              "    header: { 'Authorization': 'Bearer ' + pm.environment.get('authToken') }",
+              "}, function (err, res) {",
+              "    if (!err && res && res.json) {",
+              "        var body = res.json();",
+              "        if (body && body.id) pm.environment.set('meId', body.id);",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users / Get My Profile",
+      "request": {
+        "method": "GET",
+        "header": [{"key":"Authorization","value":"Bearer {{authToken}}"}],
+        "url": {"raw":"{{baseUrl}}/api/users/me","host":["{{baseUrl}}"],"path":["api","users","me"]}
+      }
+    },
+    {
+      "name": "Jobs / Create Job",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{authToken}}"}
+        ],
+        "body": {"mode": "raw","raw": "{\n  \"title\": \"Housekeeping Needed\",\n  \"description\": \"Looking for an experienced maid to assist with housekeeping.\",\n  \"requirements\": \"[\\\"cooking\\\",\\\"cleaning\\\"]\",\n  \"salaryMin\": 100.00,\n  \"salaryMax\": 200.00,\n  \"salaryType\": \"monthly\",\n  \"location\": \"Kigali\",\n  \"city\": \"Kigali\",\n  \"country\": \"Rwanda\"\n}"},
+        "url": {"raw":"{{baseUrl}}/api/jobs","host":["{{baseUrl}}"],"path":["api","jobs"]}
+      },
+      "event": [{"listen":"test","script":{"exec":["var json = pm.response.json();","if (json && json.id) pm.environment.set('jobId', json.id);"]}}]
+    },
+    {
+      "name": "Jobs / List Jobs",
+      "request": {"method": "GET","url": {"raw":"{{baseUrl}}/api/jobs","host":["{{baseUrl}}"],"path":["api","jobs"]}}
+    },
+    {
+      "name": "Applications / Apply to Job",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{authToken}}"}],
+        "body": {"mode":"raw","raw":"{\n  \"jobId\": {{jobId}},\n  \"coverLetter\": \"I'd love to apply for this position.\"\n}"},
+        "url": {"raw":"{{baseUrl}}/api/applications","host":["{{baseUrl}}"],"path":["api","applications"]}
+      }
+    },
+    {
+      "name": "Contracts / Create Contract",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{authToken}}"}],
+        "body": {"mode":"raw","raw":"{\n  \"jobId\": {{jobId}},\n  \"maidId\": {{maidId}},\n  \"title\": \"Housemaid Contract\",\n  \"startDate\": \"2026-01-01T08:00:00\",\n  \"salary\": 150.00\n}"},
+        "url": {"raw":"{{baseUrl}}/api/contracts","host":["{{baseUrl}}"],"path":["api","contracts"]}
+      }
+    },
+    {
+      "name": "Conversations / Open Conversation",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{authToken}}"}],
+        "body": {"mode":"raw","raw":"{\n  \"otherUserId\": {{otherUserId}}\n}"},
+        "url": {"raw":"{{baseUrl}}/api/conversations","host":["{{baseUrl}}"],"path":["api","conversations"]}
+      },
+      "event": [{"listen":"test","script":{"exec":["var json = pm.response.json();","if (json && json.id) pm.environment.set('conversationId', json.id);"]}}]
+    },
+    {
+      "name": "Conversations / Send Message",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{authToken}}"}],
+        "body": {"mode":"raw","raw":"{\n  \"receiverId\": {{otherUserId}},\n  \"content\": \"Hello!\"\n}"},
+        "url": {"raw":"{{baseUrl}}/api/conversations/{{conversationId}}/messages","host":["{{baseUrl}}"],"path":["api","conversations","{{conversationId}}","messages"]}
+      }
+    },
+    {
+      "name": "Notifications / My Notifications",
+      "request": {"method":"GET","header":[{"key":"Authorization","value":"Bearer {{authToken}}"}],"url":{"raw":"{{baseUrl}}/api/notifications/me","host":["{{baseUrl}}"],"path":["api","notifications","me"]}}
+    },
+    {
+      "name": "Notifications / Mark Read",
+      "request": {"method":"PUT","header":[{"key":"Authorization","value":"Bearer {{authToken}}"}],"url":{"raw":"{{baseUrl}}/api/notifications/{{notificationId}}/read","host":["{{baseUrl}}"],"path":["api","notifications","{{notificationId}}","read"]}}
+    },
+    {
+      "name": "Admin / Generate Analytics (admin only)",
+      "request": {"method":"POST","header":[{"key":"Authorization","value":"Bearer {{authToken}}"}],"url":{"raw":"{{baseUrl}}/api/admin/analytics/generate","host":["{{baseUrl}}"],"path":["api","admin","analytics","generate"]}}
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+package com.example.maidrecruiting.repository;
+
+import com.example.maidrecruiting.domain.Analytics;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface AnalyticsRepository extends JpaRepository<Analytics, Integer> {
+}

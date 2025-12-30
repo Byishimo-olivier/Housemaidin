@@ -1,0 +1,43 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/maid_recruiting
+    username: postgres
+    password: 1234
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  mail:
+    host: smtp.gmail.com # replace with your SMTP host
+    port: 587
+    username: byishimo034@gmail.com
+    password: ztxw scfi dhfc hhvc
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# Application-level mail settings
+app:
+  mail:
+    from: byishimo034@gmail.com
+
+flyway:
+  enabled: true
+  locations: classpath:db/migration
+
+server:
+  port: 8080
+
+jwt:
+  secret: replace-me-with-a-secure-random-secret
+  expiration-ms: 3600000
+
+logging:
+  level:
+    com.example: DEBUG
